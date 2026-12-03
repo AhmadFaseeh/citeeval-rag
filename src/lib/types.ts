@@ -39,8 +39,16 @@ export interface CitationItem {
   verified: boolean;
 }
 
+export interface RagTraceStep {
+  stage: string;
+  detail: string;
+  hits: number;
+}
+
 export interface QueryAnswer {
   query: string;
+  rewrittenQuery?: string;
+  ragTrace?: RagTraceStep[];
   strategy: RetrievalStrategy;
   mode: "gemini" | "huggingface" | "extractive";
   model: string;
