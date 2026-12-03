@@ -1,5 +1,7 @@
 # CiteEval RAG — Corrective Hybrid RAG & Automated Eval Platform
 
+**Live Demo:** https://citeeval-rag.vercel.app/ · **Repository:** https://github.com/AhmadFaseeh/citeeval-rag
+
 CiteEval RAG is a full-stack AI retrieval and evaluation platform combining **multi-page PDF/Markdown extraction**, **Query Rewriting & Corrective Hybrid Retrieval (Vector + BM25 RRF + Stage-2 Reranker)**, **post-generation citation verification**, and an **automated Eval Matrix** comparing retrieval strategies.
 
 ## Features
