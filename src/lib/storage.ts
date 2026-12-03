@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import type { DocumentChunk, DocumentRecord, EvalRunReport } from "./types";
 
@@ -19,9 +20,17 @@ function getDbPath(): string {
   if (process.env.CITEEVAL_DB_PATH?.trim()) {
     return process.env.CITEEVAL_DB_PATH.trim();
   }
-  const dir = path.join(process.cwd(), ".data");
-  mkdirSync(dir, { recursive: true });
-  return path.join(dir, "citeeval.db");
+  const preferredDir = process.env.VERCEL
+    ? path.join(os.tmpdir(), "citeeval-data")
+    : path.join(process.cwd(), ".data");
+  try {
+    mkdirSync(preferredDir, { recursive: true });
+    return path.join(preferredDir, "citeeval.db");
+  } catch {
+    const fallbackDir = path.join(os.tmpdir(), "citeeval-data");
+    mkdirSync(fallbackDir, { recursive: true });
+    return path.join(fallbackDir, "citeeval.db");
+  }
 }
 
 function withDatabase<T>(fn: (db: SqliteDb) => T): T {

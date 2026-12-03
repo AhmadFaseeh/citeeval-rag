@@ -4,6 +4,7 @@ import { z } from "zod";
 import { chunkDocumentText } from "@/lib/chunker";
 import { embedText } from "@/lib/embeddings";
 import { extractPdfPagesText } from "@/lib/pdf-extractor";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { deleteDocument, listDocuments, saveDocumentAndChunks } from "@/lib/storage";
 import type { DocumentChunk, DocumentRecord } from "@/lib/types";
 
@@ -60,6 +61,13 @@ export async function DELETE(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(`ingest:${getClientIp(request)}`, 20);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
   try {
     const contentType = request.headers.get("content-type") ?? "";
 

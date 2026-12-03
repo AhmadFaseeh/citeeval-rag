@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { retrieveCorrectiveChunks } from "@/lib/corrective-rag";
 import { generateCitedAnswer } from "@/lib/generator";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { loadAllChunks } from "@/lib/storage";
 
 const QuerySchema = z.object({
@@ -11,6 +12,13 @@ const QuerySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(`query:${getClientIp(request)}`, 40);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
   try {
     const body = await request.json();
     const parsed = QuerySchema.safeParse(body);

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runEvalSuite } from "@/lib/evaluator";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { listEvalRuns, loadAllChunks, saveEvalRun } from "@/lib/storage";
 
 const EvalCaseSchema = z.object({
@@ -22,6 +23,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit(`evals:${getClientIp(request)}`, 15);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
   try {
     const body = await request.json();
     const parsed = EvalRunSchema.safeParse(body);
